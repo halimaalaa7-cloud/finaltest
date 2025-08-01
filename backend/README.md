@@ -7,7 +7,30 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## About Laravel
+
+## Quick Start (SQLite)
+
+After cloning this repository:
+
+1. Copy `.env.example` to `.env`:
+   ```sh
+   cp .env.example .env
+   ```
+2. Generate an application key:
+   ```sh
+   php artisan key:generate
+   ```
+3. Create the SQLite database file:
+   ```sh
+   mkdir -p database
+   touch database/database.sqlite
+   ```
+4. Run migrations:
+   ```sh
+   php artisan migrate
+   ```
+
+Your Laravel backend is now ready to use with SQLite. No MySQL setup required!
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 

@@ -52,10 +52,14 @@ function scrollToBottom() {
   })
 }
 
+
+import { useRuntimeConfig } from 'nuxt/app'
+const config = useRuntimeConfig()
+
 async function fetchMessages() {
   if (!props.user) return
   const token = localStorage.getItem('jwt')
-  const res = await fetch(`http://localhost:8000/api/messages/${props.user.id}`, {
+  const res = await fetch(`${config.public.apiUrl}/api/messages/${props.user.id}`, {
     headers: { Authorization: `Bearer ${token}` }
   })
   messages.value = await res.json()
@@ -94,7 +98,7 @@ watch(messages, scrollToBottom)
 function sendMessage() {
   if (!newMessage.value.trim()) return
   // Save to backend
-  fetch('http://localhost:8000/api/messages', {
+  fetch(`${config.public.apiUrl}/api/messages`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

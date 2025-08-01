@@ -25,15 +25,18 @@
 </template>
 
 <script setup lang="ts">
+
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRuntimeConfig } from 'nuxt/app'
 
 const { t } = useI18n()
 const users = ref<any[]>([])
+const config = useRuntimeConfig()
 
 onMounted(async () => {
   const token = localStorage.getItem('jwt')
-  const res = await fetch('http://localhost:8000/api/users', {
+  const res = await fetch(`${config.public.apiUrl}/api/users`, {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json'
