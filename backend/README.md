@@ -1,3 +1,26 @@
+## Guide de démarrage rapide (Docker)
+
+Après avoir cloné ce dépôt :
+
+1. Assurez-vous d’avoir Docker et Docker Compose installés.
+2. À la racine du projet, lancez la commande :
+   ```sh
+   docker-compose up --build
+   ```
+3. Le backend Laravel sera accessible sur http://localhost:8000 et le frontend Nuxt sur http://localhost:3000.
+4. Les services MySQL et Redis sont automatiquement gérés par Docker Compose.
+
+Pour arrêter les services :
+```sh
+docker-compose down
+```
+
+Pour appliquer les migrations Laravel dans le conteneur :
+```sh
+docker-compose exec backend php artisan migrate
+```
+
+---
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

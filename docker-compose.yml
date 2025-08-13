@@ -1,7 +1,6 @@
 version: '3.8'
 
 services:
-  # MySQL Database
   db:
     image: mysql:8.0
     container_name: laravel_nuxt_db
@@ -18,7 +17,6 @@ services:
     networks:
       - app-network
 
-  # Redis (for caching and sessions)
   redis:
     image: redis:7-alpine
     container_name: laravel_nuxt_redis
@@ -28,65 +26,60 @@ services:
     networks:
       - app-network
 
-  # Laravel Backend
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    image: myapp/backend:latest
     container_name: laravel_backend
     restart: unless-stopped
     working_dir: /var/www
-    volumes:
-      - ./backend:/var/www
-      - ./backend/storage:/var/www/storage
+    # IMPORTANT: no bind-mounts here, so vendor/ inside the image is preserved
     ports:
       - "8000:8000"
     depends_on:
       - db
       - redis
     environment:
-      - DB_CONNECTION=mysql
-      - DB_HOST=db
-      - DB_PORT=3306
-      - DB_DATABASE=laravel_app
-      - DB_USERNAME=laravel_user
-      - DB_PASSWORD=laravel_password
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: base64:placeholderkey=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/database/database.sqlite
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
     networks:
       - app-network
 
-  # Nuxt Frontend
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    image: myapp/frontend:latest
     container_name: nuxt_frontend
     restart: unless-stopped
     working_dir: /app
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    # Keep node_modules inside the image too
     ports:
       - "3000:3000"
     depends_on:
       - backend
     environment:
-      - NUXT_HOST=0.0.0.0
-      - NUXT_PORT=3000
+      NUXT_HOST: 0.0.0.0
+      NUXT_PORT: 3000
     networks:
       - app-network
 
-  # WebSocket Server (for your websocket-server.js)
   websocket:
     build:
       context: ./backend
       dockerfile: Dockerfile.websocket
+    image: myapp/websocket:latest
     container_name: websocket_server
     restart: unless-stopped
     working_dir: /var/www
-    volumes:
-      - ./backend:/var/www
+    # No bind mount; code is baked into the image built from backend context
     ports:
       - "8080:8080"
     depends_on:

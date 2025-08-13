@@ -1,44 +1,56 @@
 FROM php:8.2-fpm
 
-# Set working directory
+# Workdir
 WORKDIR /var/www
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
+# System deps (lean) + libraries for GD, ZIP, SQLite
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
     git \
-    curl \
+    unzip \
     libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev \
     libonig-dev \
     libxml2-dev \
-    zip \
-    unzip \
-    nodejs \
-    npm \
-    && apt-get clean \
+    libzip-dev \
+    sqlite3 \
     && rm -rf /var/lib/apt/lists/*
 
-# Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+# PHP extensions (include both MySQL and SQLite)
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+ && docker-php-ext-install -j$(nproc) \
+    pdo_mysql \
+    pdo_sqlite \
+    mbstring \
+    exif \
+    pcntl \
+    bcmath \
+    gd \
+    zip
 
 # Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Copy application code
+# Copy app files
 COPY . .
+RUN mkdir -p database && touch database/database.sqlite
 
-# Set proper permissions
-RUN chown -R www-data:www-data /var/www \
-    && chmod -R 755 /var/www/storage \
-    && chmod -R 755 /var/www/bootstrap/cache
 
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader
+# Composer install happens INSIDE the image (not on the host)
+RUN composer install \
+      --no-dev \
+      --prefer-dist \
+      --no-interaction \
+      --no-ansi \
+      --no-progress \
+  && php -r "file_exists('.env') || copy('.env.example', '.env');" \
+  && php artisan key:generate --force \
+  && chown -R www-data:www-data storage bootstrap/cache \
+  && find storage bootstrap/cache -type d -exec chmod 775 {} +
 
-# Install Node.js dependencies (for Laravel Mix/Vite)
-RUN npm install
-
-# Expose port
+# Expose Laravel dev server port
 EXPOSE 8000
 
-# Start PHP development server
-CMD php artisan serve --host=0.0.0.0 --port=8000
+# Start Laravel HTTP server (simple). For prod, switch to FPM + Nginx.
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
